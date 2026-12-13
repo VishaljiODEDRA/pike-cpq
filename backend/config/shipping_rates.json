@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "currency": "GBP",
+  "illustrative": true,
+  "services": {
+    "standard": {
+      "base_cost": "8.00",
+      "cost_per_kg": "0.80"
+    },
+    "express": {
+      "base_cost": "15.00",
+      "cost_per_kg": "1.50"
+    }
+  },
+  "apply_margin_to_shipping": true
+}

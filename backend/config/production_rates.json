@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "currency": "GBP",
+  "illustrative": true,
+  "labour": {
+    "cutting_hourly_rate": "16.00",
+    "assembly_hourly_rate": "15.00",
+    "quality_control_hourly_rate": "18.00",
+    "setup_minutes": "30",
+    "cutting_minutes_per_swatch": "0.10",
+    "assembly_minutes_per_swatch": "0.15",
+    "quality_control_minutes_per_book": "0.50"
+  },
+  "machine": {
+    "cutting_hourly_rate": "25.00",
+    "binding_hourly_rate": "20.00",
+    "setup_minutes": "30",
+    "cutting_minutes_per_swatch": "0.08",
+    "binding_minutes_per_book": "0.75"
+  },
+  "binding": {
+    "standard": {
+      "cost_per_book": "1.50",
+      "weight_kg": "0.10"
+    },
+    "premium": {
+      "cost_per_book": "3.50",
+      "weight_kg": "0.18"
+    }
+  },
+  "packaging": {
+    "cost_per_book": "0.75",
+    "weight_kg_per_book": "0.04"
+  }
+}
