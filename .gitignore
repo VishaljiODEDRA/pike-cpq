@@ -31,3 +31,15 @@ test-results/
 # IDE
 .idea/
 .vscode/
+
+# Generated test coverage reports
+backend/coverage.xml
+frontend/coverage/
+
+# SQLite temporary files
+*.db-journal
+*.db-wal
+*.db-shm
+
+# TypeScript build metadata
+*.tsbuildinfo
