@@ -1,0 +1,26 @@
+services:
+
+  - type: web
+
+    name: pike-cpq
+
+    runtime: docker
+
+    branch: main
+
+    region: frankfurt
+
+    plan: free
+
+    dockerfilePath: ./Dockerfile
+
+    dockerContext: .
+
+    healthCheckPath: /api/health
+
+    autoDeployTrigger: "off"
+
+    envVars:
+
+      - key: DATABASE_URL
+        value: sqlite:////app/backend/data/pike.db
