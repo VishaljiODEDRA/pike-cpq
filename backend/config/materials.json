@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "currency": "GBP",
   "illustrative": true,
   "materials": [
@@ -12,10 +12,86 @@
       "weight_kg_per_m2": "0.25",
       "specialist_handling": false,
       "colours": [
-        {"id": "white", "name": "White", "hex": "#F5F5F0"},
-        {"id": "navy", "name": "Navy", "hex": "#233954"},
-        {"id": "burgundy", "name": "Burgundy", "hex": "#722F37"},
-        {"id": "brown", "name": "Brown", "hex": "#795548"}
+        {
+          "id": "white",
+          "name": "White",
+          "hex": "#F5F5F0"
+        },
+        {
+          "id": "navy",
+          "name": "Navy",
+          "hex": "#233954"
+        },
+        {
+          "id": "burgundy",
+          "name": "Burgundy",
+          "hex": "#722F37"
+        },
+        {
+          "id": "brown",
+          "name": "Brown",
+          "hex": "#795548"
+        },
+        {
+          "id": "ivory",
+          "name": "Ivory",
+          "hex": "#FFFFF0"
+        },
+        {
+          "id": "sage_green",
+          "name": "Sage Green",
+          "hex": "#9CAF88"
+        },
+        {
+          "id": "sky_blue",
+          "name": "Sky Blue",
+          "hex": "#87CEEB"
+        },
+        {
+          "id": "dusty_pink",
+          "name": "Dusty Pink",
+          "hex": "#D8A7B1"
+        },
+        {
+          "id": "mustard",
+          "name": "Mustard",
+          "hex": "#D4A017"
+        },
+        {
+          "id": "terracotta",
+          "name": "Terracotta",
+          "hex": "#C66B4E"
+        },
+        {
+          "id": "teal",
+          "name": "Teal",
+          "hex": "#367C7C"
+        },
+        {
+          "id": "charcoal",
+          "name": "Charcoal",
+          "hex": "#36454F"
+        },
+        {
+          "id": "lavender",
+          "name": "Lavender",
+          "hex": "#B8A9C9"
+        },
+        {
+          "id": "rust",
+          "name": "Rust",
+          "hex": "#B7410E"
+        },
+        {
+          "id": "forest_green",
+          "name": "Forest Green",
+          "hex": "#355E3B"
+        },
+        {
+          "id": "black",
+          "name": "Black",
+          "hex": "#1C1C1C"
+        }
       ]
     },
     {
@@ -27,10 +103,86 @@
       "weight_kg_per_m2": "0.30",
       "specialist_handling": false,
       "colours": [
-        {"id": "cream", "name": "Cream", "hex": "#E0D6C1"},
-        {"id": "grey", "name": "Grey", "hex": "#999C9D"},
-        {"id": "olive", "name": "Olive", "hex": "#777C4D"},
-        {"id": "sand", "name": "Sand", "hex": "#C8B49B"}
+        {
+          "id": "cream",
+          "name": "Cream",
+          "hex": "#E0D6C1"
+        },
+        {
+          "id": "grey",
+          "name": "Grey",
+          "hex": "#999C9D"
+        },
+        {
+          "id": "olive",
+          "name": "Olive",
+          "hex": "#777C4D"
+        },
+        {
+          "id": "sand",
+          "name": "Sand",
+          "hex": "#C8B49B"
+        },
+        {
+          "id": "natural",
+          "name": "Natural",
+          "hex": "#D9CBB3"
+        },
+        {
+          "id": "oatmeal",
+          "name": "Oatmeal",
+          "hex": "#D8C8A8"
+        },
+        {
+          "id": "stone",
+          "name": "Stone",
+          "hex": "#ADA59A"
+        },
+        {
+          "id": "taupe",
+          "name": "Taupe",
+          "hex": "#8B7D70"
+        },
+        {
+          "id": "mushroom",
+          "name": "Mushroom",
+          "hex": "#B5A69A"
+        },
+        {
+          "id": "flax",
+          "name": "Flax",
+          "hex": "#E6D5A7"
+        },
+        {
+          "id": "seafoam",
+          "name": "Seafoam",
+          "hex": "#93B9AD"
+        },
+        {
+          "id": "slate_blue",
+          "name": "Slate Blue",
+          "hex": "#657B91"
+        },
+        {
+          "id": "clay",
+          "name": "Clay",
+          "hex": "#B7795D"
+        },
+        {
+          "id": "eucalyptus",
+          "name": "Eucalyptus",
+          "hex": "#76968A"
+        },
+        {
+          "id": "linen_white",
+          "name": "Linen White",
+          "hex": "#FAF0E6"
+        },
+        {
+          "id": "espresso",
+          "name": "Espresso",
+          "hex": "#4E3629"
+        }
       ]
     },
     {
@@ -42,10 +194,86 @@
       "weight_kg_per_m2": "0.45",
       "specialist_handling": true,
       "colours": [
-        {"id": "navy", "name": "Navy", "hex": "#233954"},
-        {"id": "emerald", "name": "Emerald", "hex": "#3C6653"},
-        {"id": "charcoal", "name": "Charcoal", "hex": "#565458"},
-        {"id": "beige", "name": "Beige", "hex": "#C8B49B"}
+        {
+          "id": "navy",
+          "name": "Navy",
+          "hex": "#233954"
+        },
+        {
+          "id": "emerald",
+          "name": "Emerald",
+          "hex": "#3C6653"
+        },
+        {
+          "id": "charcoal",
+          "name": "Charcoal",
+          "hex": "#565458"
+        },
+        {
+          "id": "beige",
+          "name": "Beige",
+          "hex": "#C8B49B"
+        },
+        {
+          "id": "royal_blue",
+          "name": "Royal Blue",
+          "hex": "#234BB5"
+        },
+        {
+          "id": "ruby",
+          "name": "Ruby",
+          "hex": "#9B111E"
+        },
+        {
+          "id": "plum",
+          "name": "Plum",
+          "hex": "#673147"
+        },
+        {
+          "id": "aubergine",
+          "name": "Aubergine",
+          "hex": "#472D41"
+        },
+        {
+          "id": "blush",
+          "name": "Blush",
+          "hex": "#D9A5A5"
+        },
+        {
+          "id": "champagne",
+          "name": "Champagne",
+          "hex": "#E6D2B5"
+        },
+        {
+          "id": "antique_gold",
+          "name": "Antique Gold",
+          "hex": "#B89650"
+        },
+        {
+          "id": "peacock",
+          "name": "Peacock",
+          "hex": "#006D77"
+        },
+        {
+          "id": "midnight_blue",
+          "name": "Midnight Blue",
+          "hex": "#191970"
+        },
+        {
+          "id": "wine",
+          "name": "Wine",
+          "hex": "#5E2129"
+        },
+        {
+          "id": "moss_green",
+          "name": "Moss Green",
+          "hex": "#526C3F"
+        },
+        {
+          "id": "onyx",
+          "name": "Onyx",
+          "hex": "#191919"
+        }
       ]
     },
     {
@@ -57,10 +285,86 @@
       "weight_kg_per_m2": "0.22",
       "specialist_handling": false,
       "colours": [
-        {"id": "black", "name": "Black", "hex": "#222222"},
-        {"id": "blue", "name": "Blue", "hex": "#315C99"},
-        {"id": "grey", "name": "Grey", "hex": "#999C9D"},
-        {"id": "red", "name": "Red", "hex": "#A52A2A"}
+        {
+          "id": "black",
+          "name": "Black",
+          "hex": "#222222"
+        },
+        {
+          "id": "blue",
+          "name": "Blue",
+          "hex": "#315C99"
+        },
+        {
+          "id": "grey",
+          "name": "Grey",
+          "hex": "#999C9D"
+        },
+        {
+          "id": "red",
+          "name": "Red",
+          "hex": "#A52A2A"
+        },
+        {
+          "id": "silver",
+          "name": "Silver",
+          "hex": "#C0C0C0"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "hex": "#41424C"
+        },
+        {
+          "id": "steel_blue",
+          "name": "Steel Blue",
+          "hex": "#4682B4"
+        },
+        {
+          "id": "turquoise",
+          "name": "Turquoise",
+          "hex": "#30B5B2"
+        },
+        {
+          "id": "mint",
+          "name": "Mint",
+          "hex": "#98D8B2"
+        },
+        {
+          "id": "lime",
+          "name": "Lime",
+          "hex": "#A4C639"
+        },
+        {
+          "id": "sunflower",
+          "name": "Sunflower",
+          "hex": "#F6C344"
+        },
+        {
+          "id": "orange",
+          "name": "Orange",
+          "hex": "#E87927"
+        },
+        {
+          "id": "coral",
+          "name": "Coral",
+          "hex": "#E97867"
+        },
+        {
+          "id": "magenta",
+          "name": "Magenta",
+          "hex": "#B72B74"
+        },
+        {
+          "id": "violet",
+          "name": "Violet",
+          "hex": "#7653A6"
+        },
+        {
+          "id": "pearl",
+          "name": "Pearl",
+          "hex": "#EAE5D9"
+        }
       ]
     }
   ]
