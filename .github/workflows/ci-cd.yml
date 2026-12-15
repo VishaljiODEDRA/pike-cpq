@@ -249,15 +249,31 @@ jobs:
 
       - name: Verify backend health
         run: |
-          curl \
-            --fail \
-            --silent \
-            --show-error \
-            --retry 30 \
-            --retry-connrefused \
-            --retry-delay 2 \
-            http://127.0.0.1:8000/api/health \
-            | python3 -c 'import json, sys; assert json.load(sys.stdin)["status"] == "healthy"'
+            echo "Waiting for FastAPI to become available..."
+
+            health_file="$RUNNER_TEMP/health.json"
+
+            curl \
+                --fail \
+                --silent \
+                --show-error \
+                --retry 30 \
+                --retry-all-errors \
+                --retry-delay 2 \
+                --retry-max-time 60 \
+                --connect-timeout 3 \
+                --max-time 5 \
+                --output "$health_file" \
+                http://127.0.0.1:8000/api/health
+
+            echo "Backend health response:"
+
+            cat "$health_file"
+
+            python3 -c 'import json, sys; assert json.load(sys.stdin)["status"] == "healthy"' \
+                < "$health_file"
+
+            echo "Backend health verification passed."
 
       - name: Verify production frontend
         run: |
@@ -283,9 +299,22 @@ jobs:
             http://127.0.0.1:8000/docs \
             --output /dev/null
 
-      - name: Display Docker logs on failure
+      - name: Display Docker diagnostics on failure
         if: failure()
-        run: docker logs pike-cpq-test || true
+        run: |
+          echo "Docker container status"
+
+          docker ps -a
+
+          echo "Docker container state"
+
+          docker inspect \
+            --format='{{json .State}}' \
+            pike-cpq-test || true
+
+          echo "Docker application logs"
+
+          docker logs pike-cpq-test || true
 
       - name: Remove test container
         if: always()
