@@ -1,23 +1,74 @@
 import os
+import sys
 from pathlib import Path
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DATA_DIR = (
-    Path(__file__).resolve().parents[1]
-    / "data"
-)
+
+def get_data_directory() -> Path:
+    """Return the appropriate writable data directory."""
+
+    # Development, Docker and Render.
+    if not getattr(sys, "frozen", False):
+        return (
+            Path(__file__).resolve().parents[1]
+            / "data"
+        )
+
+    # Packaged Windows application.
+    if sys.platform == "win32":
+        local_app_data = os.getenv("LOCALAPPDATA")
+
+        if local_app_data:
+            return Path(local_app_data) / "PikeCPQ"
+
+        return (
+            Path.home()
+            / "AppData"
+            / "Local"
+            / "PikeCPQ"
+        )
+
+    # Packaged macOS application.
+    if sys.platform == "darwin":
+        return (
+            Path.home()
+            / "Library"
+            / "Application Support"
+            / "PikeCPQ"
+        )
+
+    # Packaged Linux application.
+    return (
+        Path.home()
+        / ".local"
+        / "share"
+        / "PikeCPQ"
+    )
+
+
+DATA_DIR = get_data_directory()
 
 DATA_DIR.mkdir(
     parents=True,
     exist_ok=True
 )
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    f"sqlite:///{DATA_DIR / 'pike.db'}"
+DATABASE_FILE = DATA_DIR / "pike.db"
+
+DEFAULT_DATABASE_URL = (
+    f"sqlite:///{DATABASE_FILE.as_posix()}"
 )
+
+if getattr(sys, "frozen", False):
+    DATABASE_URL = DEFAULT_DATABASE_URL
+else:
+    DATABASE_URL = os.getenv(
+        "DATABASE_URL",
+        DEFAULT_DATABASE_URL
+    )
+
 
 engine = create_engine(
     DATABASE_URL,
@@ -27,6 +78,7 @@ engine = create_engine(
         else {}
     )
 )
+
 
 SessionLocal = sessionmaker(
     bind=engine,

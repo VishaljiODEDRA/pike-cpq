@@ -1,3 +1,4 @@
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -42,13 +43,32 @@ app.add_middleware(
 
 app.include_router(router)
 
+if getattr(sys, "frozen", False):
 
-FRONTEND_DIST = (
-    Path(__file__).resolve().parents[2]
-    / "frontend"
-    / "dist"
-)
+    # PyInstaller bundled frontend.
+    FRONTEND_DIST = (
+        Path(__file__).resolve().parents[1]
+        / "frontend"
+        / "dist"
+    )
+else:
+    # Development, Docker and Render.
+    FRONTEND_DIST = (
+        Path(__file__).resolve().parents[2]
+        / "frontend"
+        / "dist"
+    )
 
+
+if FRONTEND_DIST.exists():
+    app.mount(
+        "/",
+        StaticFiles(
+            directory=FRONTEND_DIST,
+            html=True
+        ),
+        name="frontend"
+    )
 
 if FRONTEND_DIST.exists():
     app.mount(
