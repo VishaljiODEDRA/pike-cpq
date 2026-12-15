@@ -1,24 +1,18 @@
-from fastapi import (
-    APIRouter,
-    Depends,
-    HTTPException
-)
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.schemas import QuoteRequest
-from app.services.quotation_service import (
-    generate_quotation
-)
-from app.repositories.config_repository import (
-    get_configuration
-)
+from app.repositories.config_repository import get_configuration
 from app.repositories.quote_repository import (
+    QuoteIdUnavailableError,
+    get_quote,
     save_quote,
-    get_quote
 )
+from app.schemas import QuoteRequest
 from app.serialisation import serialise
-
+from app.services.quotation_service import generate_quotation
 
 router = APIRouter(prefix="/api")
 
@@ -89,7 +83,7 @@ def calculate(request: QuoteRequest):
 @router.post("/quotes", status_code=201)
 def create_quote(
     request: QuoteRequest,
-    db: Session = Depends(get_db)
+    db: Annotated[Session, Depends(get_db)]
 ):
 
     result = generate_quotation(request)
@@ -102,11 +96,18 @@ def create_quote(
             )
         )
 
-    quote = save_quote(
-        db,
-        request,
-        result
-    )
+    try:
+        quote = save_quote(
+            db,
+            request,
+            result
+        )
+
+    except QuoteIdUnavailableError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc)
+        ) from exc
 
     public_result = {
         key: value
@@ -123,7 +124,7 @@ def create_quote(
 @router.get("/quotes/{quote_id}")
 def retrieve_quote(
     quote_id: str,
-    db: Session = Depends(get_db)
+    db: Annotated[Session, Depends(get_db)]
 ):
 
     quote = get_quote(db, quote_id)
