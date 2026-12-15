@@ -59,17 +59,6 @@ else:
         / "dist"
     )
 
-
-if FRONTEND_DIST.exists():
-    app.mount(
-        "/",
-        StaticFiles(
-            directory=FRONTEND_DIST,
-            html=True
-        ),
-        name="frontend"
-    )
-
 if FRONTEND_DIST.exists():
     app.mount(
         "/",
