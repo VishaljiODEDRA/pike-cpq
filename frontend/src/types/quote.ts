@@ -35,25 +35,48 @@ export interface ValidationIssue {
   severity: 'error' | 'warning'
 }
 
+export interface MaterialBreakdown {
+  material_id: string
+  material_name: string
+  swatch_quantity: number
+  net_area_m2: string
+  gross_area_m2: string
+  cost: string
+}
+
 export interface CostBreakdown {
   currency: string
   distinct_swatches: number
   total_swatches: number
+
+  material_area_m2: string
+  material_breakdown: MaterialBreakdown[]
   material_cost: string
+
   labour_hours: string
   labour_cost: string
+
   machine_hours: string
   machine_cost: string
+
   binding_cost: string
   packaging_cost: string
+
+  shipping_weight_kg: string
   shipping_cost: string
+
   production_cost: string
   total_cost: string
+
   target_margin: string
   effective_margin: string
   profit: string
+
   quote_total: string
   price_per_book: string
+
+  vat_included: boolean
+
   complexity: {
     score: number
     level: string
@@ -84,3 +107,10 @@ export interface PublicRules {
   default_margin: string
   minimum_lead_time_days: number
 }
+
+export type UpdateQuoteForm = <
+  K extends keyof QuoteRequest
+>(
+  field: K,
+  value: QuoteRequest[K]
+) => void

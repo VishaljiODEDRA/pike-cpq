@@ -25,6 +25,28 @@ async function request<T>(
     const body = await response.json()
       .catch(() => null)
 
+    if (Array.isArray(body?.detail)) {
+      const fields: Record<string, string> = {}
+
+      for (const issue of body.detail) {
+
+        const field = issue.field
+          ?? issue.loc?.[1]
+
+        const message = issue.message
+          ?? issue.msg
+          ?? 'Invalid value.'
+
+        if (typeof field === 'string') {
+          fields[field] = message
+        }
+      }
+
+      if (Object.keys(fields).length > 0) {
+        throw new ApiValidationError(fields)
+      }
+    }
+
     throw new Error(
       typeof body?.detail === 'string'
         ? body.detail
@@ -33,6 +55,16 @@ async function request<T>(
   }
 
   return response.json()
+}
+export class ApiValidationError extends Error {
+
+  fields: Record<string, string>
+
+  constructor(fields: Record<string, string>) {
+    super('Please correct the highlighted fields.')
+    this.name = 'ApiValidationError'
+    this.fields = fields
+  }
 }
 
 export async function getMaterials() {
@@ -68,4 +100,13 @@ export async function saveQuote(
     method: 'POST',
     body: JSON.stringify(configuration),
   })
+}
+
+export async function getQuote(id: string) {
+  return request<{
+    id: string
+    status: string
+    request: QuoteRequest
+    result: QuoteResponse
+  }>(`/quotes/${encodeURIComponent(id)}`)
 }
