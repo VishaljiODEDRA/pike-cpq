@@ -19,11 +19,37 @@ export default defineConfig({
 
   test: {
     environment: 'jsdom',
+
     setupFiles: './src/tests/setup.ts',
+
     exclude: [
       '**/node_modules/**',
       '**/dist/**',
       '**/e2e/**',
     ],
+
+    coverage: {
+      provider: 'v8',
+
+      reporter: [
+        'text',
+        'html',
+        'lcov',
+      ],
+
+      include: [
+        'src/components/**/*.{ts,tsx}',
+        'src/pages/**/*.{ts,tsx}',
+        'src/services/**/*.ts',
+        'src/App.tsx',
+      ],
+
+      exclude: [
+        'src/tests/**',
+        'src/types/**',
+        'src/main.tsx',
+        'src/vite-env.d.ts',
+      ],
+    },
   },
 })
