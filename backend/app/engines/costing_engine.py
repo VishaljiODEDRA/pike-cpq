@@ -1,10 +1,7 @@
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
 from app.schemas import QuoteRequest
-from app.services.shipping_service import (
-    calculate_shipping
-)
-
+from app.services.shipping_service import calculate_shipping
 
 D = Decimal
 

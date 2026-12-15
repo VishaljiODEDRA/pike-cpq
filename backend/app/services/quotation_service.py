@@ -1,18 +1,10 @@
 from datetime import date, timedelta
 
+from app.engines.complexity_engine import calculate_complexity
+from app.engines.configuration_engine import validate_configuration
+from app.engines.costing_engine import calculate_cost
+from app.repositories.config_repository import get_configuration
 from app.schemas import QuoteRequest
-from app.repositories.config_repository import (
-    get_configuration
-)
-from app.engines.configuration_engine import (
-    validate_configuration
-)
-from app.engines.complexity_engine import (
-    calculate_complexity
-)
-from app.engines.costing_engine import (
-    calculate_cost
-)
 
 
 def generate_quotation(

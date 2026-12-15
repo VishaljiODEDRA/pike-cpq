@@ -53,8 +53,8 @@ class QuoteRequest(BaseModel):
     required_date: date
 
     margin: Decimal = Field(
-        ge=Decimal("0"),
-        lt=Decimal("1")
+        ge=Decimal(0),
+        lt=Decimal(1)
     )
 
     additional_requirements: str = Field(
