@@ -1,0 +1,338 @@
+name: PikeCPQ CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pike-cpq-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  # ==================================================
+  # JOB 1 - Backend linting, testing and coverage
+  # ==================================================
+
+  backend:
+
+    name: Backend quality checks
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Configure Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Run Ruff linting
+        run: python -m ruff check app tests
+
+      - name: Run backend tests and coverage
+        env:
+          DATABASE_URL: sqlite:///${{ runner.temp }}/backend-test.db
+        run: |
+          python -m pytest \
+            --cov=app \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-report=html
+
+      - name: Upload backend coverage report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: backend-coverage
+          path: |
+            backend/coverage.xml
+            backend/htmlcov/
+          retention-days: 30
+          if-no-files-found: warn
+
+
+  # ==================================================
+  # JOB 2 - Frontend linting, testing and build
+  # ==================================================
+
+  frontend:
+
+    name: Frontend quality checks
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run component tests and coverage
+        run: npm run test:coverage
+
+      - name: Build production frontend
+        run: npm run build
+
+      - name: Upload frontend coverage report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+          retention-days: 30
+          if-no-files-found: warn
+
+
+  # ==================================================
+  # JOB 3 - Playwright end-to-end testing
+  # ==================================================
+
+  e2e:
+
+    name: Playwright end-to-end tests
+
+    needs:
+      - backend
+      - frontend
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 20
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Configure Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements.txt
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Chromium browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: List Playwright tests
+        working-directory: frontend
+        run: npm run test:e2e -- --list
+
+      - name: Run Playwright tests
+        working-directory: frontend
+        env:
+          CI: "1"
+          PLAYWRIGHT_HTML_OPEN: never
+          DATABASE_URL: sqlite:///${{ runner.temp }}/playwright.db
+        run: |
+          npm run test:e2e -- \
+            --project=chromium \
+            --workers=1 \
+            --reporter=list,html
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload Playwright test evidence
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-test-results
+          path: frontend/test-results/
+          retention-days: 30
+          if-no-files-found: ignore
+
+
+  # ==================================================
+  # JOB 4 - Docker production build and smoke tests
+  # ==================================================
+
+  docker:
+
+    name: Docker production verification
+
+    needs:
+      - backend
+      - frontend
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 20
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build Docker production image
+        run: |
+          docker build \
+            -t pike-cpq:ci .
+
+      - name: Start Docker container
+        run: |
+          docker run -d \
+            --name pike-cpq-test \
+            -p 127.0.0.1:8000:8000 \
+            -e PORT=8000 \
+            pike-cpq:ci
+
+      - name: Verify backend health
+        run: |
+          curl \
+            --fail \
+            --silent \
+            --show-error \
+            --retry 30 \
+            --retry-connrefused \
+            --retry-delay 2 \
+            http://127.0.0.1:8000/api/health \
+            | python3 -c 'import json, sys; assert json.load(sys.stdin)["status"] == "healthy"'
+
+      - name: Verify production frontend
+        run: |
+          curl --fail --silent --show-error \
+            http://127.0.0.1:8000/ \
+            | grep -F 'id="root"'
+
+      - name: Verify material catalogue
+        run: |
+          curl --fail --silent --show-error \
+            http://127.0.0.1:8000/api/materials \
+            | python3 -c 'import json, sys; assert len(json.load(sys.stdin)["materials"]) > 0'
+
+      - name: Verify manufacturing rules
+        run: |
+          curl --fail --silent --show-error \
+            http://127.0.0.1:8000/api/rules \
+            | python3 -c 'import json, sys; assert json.load(sys.stdin)["maximum_swatches_per_book"] > 0'
+
+      - name: Verify API documentation
+        run: |
+          curl --fail --silent --show-error \
+            http://127.0.0.1:8000/docs \
+            --output /dev/null
+
+      - name: Display Docker logs on failure
+        if: failure()
+        run: docker logs pike-cpq-test || true
+
+      - name: Remove test container
+        if: always()
+        run: docker rm -f pike-cpq-test || true
+
+
+  # ==================================================
+  # JOB 5 - Controlled Render deployment
+  # ==================================================
+
+  deploy:
+
+    name: Deploy to Render
+
+    needs:
+      - backend
+      - frontend
+      - e2e
+      - docker
+
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      vars.RENDER_DEPLOY_ENABLED == 'true'
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 5
+
+    steps:
+
+      - name: Trigger Render deployment
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "Render deployment secret is missing."
+            exit 1
+          fi
+
+          curl \
+            --fail \
+            --silent \
+            --show-error \
+            --max-time 60 \
+            --request POST \
+            --output /dev/null \
+            "${RENDER_DEPLOY_HOOK}&ref=${GITHUB_SHA}"
+
+          echo "Render deployment requested for ${GITHUB_SHA}"
