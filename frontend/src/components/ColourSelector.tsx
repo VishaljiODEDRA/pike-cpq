@@ -50,7 +50,7 @@ export default function ColourSelector({
             aria-hidden="true"
           />
 
-          <span className="min-w-0 break-words text-sm">
+          <span className="min-w-0 wrap-break-word text-sm">
             {colour.name}
           </span>
         </label>
