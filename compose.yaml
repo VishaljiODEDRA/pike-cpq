@@ -1,0 +1,14 @@
+services:
+  pike-cpq:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: "8000"
+      DATABASE_URL: "sqlite:////app/backend/data/pike.db"
+    volumes:
+      - pike-data:/app/backend/data
+    restart: unless-stopped
+
+volumes:
+  pike-data:
