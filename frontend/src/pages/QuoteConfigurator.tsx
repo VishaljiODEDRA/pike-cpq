@@ -5,6 +5,8 @@ import {
   getRules,
   calculateQuote,
   saveQuote,
+  getQuote,
+  ApiValidationError,
 } from '../services/api'
 
 import type {
@@ -14,8 +16,10 @@ import type {
   QuoteResponse,
 } from '../types/quote'
 
-import ColourSelector from '../components/ColourSelector'
+import CustomerDetails from '../components/CustomerDetails'
+import MaterialSelector from '../components/MaterialSelector'
 import QuoteSummary from '../components/QuoteSummary'
+import OrderConfiguration from '../components/OrderConfiguration'
 import ValidationMessages from '../components/ValidationMessages'
 
 export default function QuoteConfigurator() {
@@ -38,6 +42,20 @@ export default function QuoteConfigurator() {
   const [savedQuoteId, setSavedQuoteId] =
     useState('')
 
+  const [lookupId, setLookupId] = useState('')
+
+  const [fieldErrors, setFieldErrors] =
+    useState<Record<string, string>>({})
+
+  const [catalogueError, setCatalogueError] =
+    useState('')
+
+  const [catalogueLoading, setCatalogueLoading] =
+    useState(true)
+
+  const [retryCount, setRetryCount] =
+    useState(0)
+
   const [form, setForm] = useState<QuoteRequest>({
     customer_name: '',
     materials: [],
@@ -52,12 +70,16 @@ export default function QuoteConfigurator() {
   })
 
   useEffect(() => {
+    let active = true
 
     Promise.all([
       getMaterials(),
       getRules(),
     ])
       .then(([catalogue, configuration]) => {
+
+        if (!active) return
+
         setMaterials(catalogue.materials)
         setRules(configuration)
 
@@ -65,14 +87,36 @@ export default function QuoteConfigurator() {
           ...previous,
           margin: configuration.default_margin,
         }))
+
       })
       .catch(() => {
-        setError(
-          'Unable to load the material catalogue.'
+
+        if (!active) return
+
+        setCatalogueError(
+          'Unable to load materials and manufacturing rules.'
         )
+
+      })
+      .finally(() => {
+
+        if (active) {
+          setCatalogueLoading(false)
+        }
+
       })
 
-  }, [])
+    return () => {
+      active = false
+    }
+
+  }, [retryCount])
+
+  function retryCatalogue() {
+    setCatalogueError('')
+    setCatalogueLoading(true)
+    setRetryCount(previous => previous + 1)
+  }
 
   function updateForm<K extends keyof QuoteRequest>(
     field: K,
@@ -86,30 +130,83 @@ export default function QuoteConfigurator() {
 
     setResult(null)
     setSavedQuoteId('')
+    setError('')
+
+    setFieldErrors(previous => {
+      const updated = { ...previous }
+      delete updated[field]
+      return updated
+    })
   }
 
   async function handleCalculate(
-    event: React.FormEvent
+    event: React.FormEvent<HTMLFormElement>
   ) {
 
     event.preventDefault()
 
-    setLoading(true)
     setError('')
+    setFieldErrors({})
     setResult(null)
     setSavedQuoteId('')
 
+    if (form.materials.length === 0) {
+
+      setFieldErrors({
+        materials: 'Select at least one material.',
+      })
+
+      return
+    }
+
+    if (
+      form.materials.some(
+        material => material.colour_ids.length === 0
+      )
+    ) {
+
+      setFieldErrors({
+        materials: 'Select a colour for each material.',
+      })
+
+      return
+    }
+
+    setLoading(true)
+
     try {
+
       const response = await calculateQuote(form)
+
       setResult(response)
+
+      const errors: Record<string, string> = {}
+
+      for (const issue of response.issues) {
+
+        if (issue.severity === 'error') {
+          errors[issue.field] = issue.message
+        }
+      }
+
+      setFieldErrors(errors)
+
     } catch (err) {
+
+      if (err instanceof ApiValidationError) {
+        setFieldErrors(err.fields)
+      }
+
       setError(
         err instanceof Error
           ? err.message
           : 'Unable to calculate quotation.'
       )
+
     } finally {
+
       setLoading(false)
+
     }
   }
 
@@ -122,16 +219,66 @@ export default function QuoteConfigurator() {
       const saved = await saveQuote(form)
 
       setSavedQuoteId(saved.id)
+      setLookupId(saved.id)
       setResult(saved.result)
 
     } catch (err) {
+      if (err instanceof ApiValidationError) {
+        setFieldErrors(err.fields)
+        setResult(null)
+      }
+
       setError(
         err instanceof Error
           ? err.message
           : 'Unable to save quotation.'
       )
+
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function handleLoad(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
+
+    event.preventDefault()
+
+    const id = lookupId.trim()
+
+    if (!/^[1-9][0-9]{3}$/.test(id)) {
+      setError(
+        'Please enter a valid four-digit quotation ID.'
+      )
+      return
+    }
+
+    setLoading(true)
+    setError('')
+    setFieldErrors({})
+
+    try {
+
+      const saved = await getQuote(id)
+
+      setForm(saved.request)
+      setResult(saved.result)
+      setSavedQuoteId(saved.id)
+      setLookupId(saved.id)
+
+    } catch (err) {
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to retrieve quotation.'
+      )
+
+    } finally {
+
+      setLoading(false)
+
     }
   }
 
@@ -146,11 +293,92 @@ export default function QuoteConfigurator() {
         Configure upholstery sample books.
       </p>
 
+      {catalogueLoading && (
+        <p className="mb-4 text-sm text-gray-600">
+          Loading materials and manufacturing rules...
+        </p>
+      )}
+
+      {catalogueError && (
+        <div
+          role="alert"
+          className="mb-5 rounded-lg border
+                    border-red-200 bg-red-50 p-4"
+        >
+          <p className="text-red-700">
+            {catalogueError}
+          </p>
+
+          <button
+            type="button"
+            onClick={retryCatalogue}
+            className="mt-3 rounded-lg bg-[#356B5B]
+                      px-4 py-2 text-white"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {error && (
         <p role="alert" className="mb-4 text-red-700">
           {error}
         </p>
       )}
+
+      <form
+        onSubmit={handleLoad}
+        className="mb-6 rounded-xl border
+                  border-gray-200 bg-white p-5"
+      >
+
+        <label
+          htmlFor="quotation-id"
+          className="mb-2 block font-medium"
+        >
+          Retrieve saved quotation
+        </label>
+
+        <div className="flex flex-col gap-3 sm:flex-row">
+
+          <input
+            id="quotation-id"
+            type="text"
+            inputMode="numeric"
+            required
+            minLength={4}
+            maxLength={4}
+            pattern="[1-9][0-9]{3}"
+            title="Enter a four-digit quotation ID"
+            placeholder="e.g. 1000"
+            value={lookupId}
+            onChange={event => setLookupId(
+              event.target.value
+                .replace(/[^0-9]/g, '')
+                .slice(0, 4)
+            )}
+            className="min-w-0 flex-1 rounded-lg
+                      border border-gray-300 p-3"
+          />
+
+          <button
+            type="submit"
+            disabled={
+              loading
+              || catalogueLoading
+              || !rules
+              || !/^[1-9][0-9]{3}$/.test(lookupId)
+            }
+            className="rounded-lg bg-[#356B5B]
+                      px-5 py-3 text-white
+                      hover:bg-[#284F43]"
+          >
+            Load quotation
+          </button>
+
+        </div>
+
+      </form>
 
       <div className="grid gap-6
                       lg:grid-cols-[2fr_1fr]">
@@ -165,275 +393,33 @@ export default function QuoteConfigurator() {
             className="space-y-5"
           >
 
-            <section className="rounded-xl
-                                border bg-white p-5">
+            <CustomerDetails
+              value={form.customer_name}
+              onChange={value => updateForm(
+                'customer_name',
+                value
+              )}
+            error={fieldErrors.customer_name}
+            />
 
-              <label
-                htmlFor="customer"
-                className="block font-medium"
-              >
-                Customer name
-              </label>
 
-              <input
-                id="customer"
-                required
-                value={form.customer_name}
-                onChange={event => updateForm(
-                  'customer_name',
-                  event.target.value
-                )}
-                className="mt-2 w-full rounded-lg
-                           border p-3"
-              />
-            </section>
+            <MaterialSelector
+              materials={materials}
+              selected={form.materials}
+              maximumSwatches={rules?.maximum_swatches_per_book}
+              onChange={value => updateForm(
+                'materials',
+                value
+              )}
+              error={fieldErrors.materials}
+            />
 
-            <section className="rounded-xl
-                                border bg-white p-5">
-
-              <h2 className="mb-4 font-semibold">
-                Materials and colours
-              </h2>
-
-              {materials.map(material => {
-
-                const selection =
-                  form.materials.find(
-                    item => item.material_id
-                      === material.id
-                  )
-
-                return (
-                  <div
-                    key={material.id}
-                    className="mb-4 rounded-lg
-                               border p-3"
-                  >
-
-                    <label className="flex gap-2">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(selection)}
-                        onChange={event => {
-                          updateForm(
-                            'materials',
-                            event.target.checked
-                              ? [
-                                  ...form.materials,
-                                  {
-                                    material_id: material.id,
-                                    colour_ids: [],
-                                  },
-                                ]
-                              : form.materials.filter(
-                                  item => item.material_id
-                                    !== material.id
-                                )
-                          )
-                        }}
-                      />
-
-                      {material.name}
-                    </label>
-
-                    {selection && (
-                      <div className="mt-3">
-                        <ColourSelector
-                          colours={material.colours}
-                          selected={selection.colour_ids}
-                          onChange={ids => {
-                            updateForm(
-                              'materials',
-                              form.materials.map(
-                                item =>
-                                  item.material_id
-                                    === material.id
-                                    ? {
-                                        ...item,
-                                        colour_ids: ids,
-                                      }
-                                    : item
-                              )
-                            )
-                          }}
-                        />
-                      </div>
-                    )}
-
-                  </div>
-                )
-              })}
-
-              <p className="text-sm text-gray-500">
-                Maximum capacity:
-                {' '}
-                {rules?.maximum_swatches_per_book}
-                {' '}distinct swatches per book.
-              </p>
-
-            </section>
-
-            <section className="grid grid-cols-2
-                                gap-4 rounded-xl
-                                border bg-white p-5">
-
-              <label className="col-span-2">
-                Number of sample books
-
-                <input
-                  type="number"
-                  required
-                  min={rules?.minimum_books}
-                  max={rules?.maximum_books}
-                  value={form.number_of_books}
-                  onChange={event => updateForm(
-                    'number_of_books',
-                    Number(event.target.value)
-                  )}
-                  className="mt-1 block w-full
-                             rounded-lg border p-2"
-                />
-              </label>
-
-              <label>
-                Swatch width (mm)
-
-                <input
-                  type="number"
-                  required
-                  min={rules?.minimum_swatch_dimension_mm}
-                  max={rules?.maximum_swatch_dimension_mm}
-                  value={form.swatch_width_mm}
-                  onChange={event => updateForm(
-                    'swatch_width_mm',
-                    Number(event.target.value)
-                  )}
-                  className="mt-1 block w-full
-                             rounded-lg border p-2"
-                />
-              </label>
-
-              <label>
-                Swatch height (mm)
-
-                <input
-                  type="number"
-                  required
-                  min={rules?.minimum_swatch_dimension_mm}
-                  max={rules?.maximum_swatch_dimension_mm}
-                  value={form.swatch_height_mm}
-                  onChange={event => updateForm(
-                    'swatch_height_mm',
-                    Number(event.target.value)
-                  )}
-                  className="mt-1 block w-full
-                             rounded-lg border p-2"
-                />
-              </label>
-
-              <label>
-                Binding
-
-                <select
-                  value={form.binding_type}
-                  onChange={event => updateForm(
-                    'binding_type',
-                    event.target.value as
-                      QuoteRequest['binding_type']
-                  )}
-                  className="mt-1 block w-full
-                             rounded-lg border p-2"
-                >
-                  <option value="standard">
-                    Standard
-                  </option>
-
-                  <option value="premium">
-                    Premium
-                  </option>
-                </select>
-              </label>
-
-              <label>
-                Shipping
-
-                <select
-                  value={form.shipping_method}
-                  onChange={event => updateForm(
-                    'shipping_method',
-                    event.target.value as
-                      QuoteRequest['shipping_method']
-                  )}
-                  className="mt-1 block w-full
-                             rounded-lg border p-2"
-                >
-                  <option value="standard">
-                    Standard
-                  </option>
-
-                  <option value="express">
-                    Express
-                  </option>
-                </select>
-              </label>
-
-              <label className="col-span-2">
-                Required delivery date
-
-                <input
-                  type="date"
-                  required
-                  value={form.required_date}
-                  onChange={event => updateForm(
-                    'required_date',
-                    event.target.value
-                  )}
-                  className="mt-1 block w-full
-                             rounded-lg border p-2"
-                />
-              </label>
-
-              <label className="col-span-2">
-                Gross margin (%)
-
-                <input
-                  type="number"
-                  required
-                  step="1"
-                  min={
-                    Number(rules?.minimum_margin) * 100
-                  }
-                  max={
-                    Number(rules?.maximum_margin) * 100
-                  }
-                  value={Number(form.margin) * 100}
-                  onChange={event => updateForm(
-                    'margin',
-                    (
-                      Number(event.target.value) / 100
-                    ).toFixed(2)
-                  )}
-                  className="mt-1 block w-full
-                             rounded-lg border p-2"
-                />
-              </label>
-
-              <label className="col-span-2">
-                Additional requirements
-
-                <textarea
-                  value={form.additional_requirements}
-                  onChange={event => updateForm(
-                    'additional_requirements',
-                    event.target.value
-                  )}
-                  className="mt-1 block w-full
-                             rounded-lg border p-2"
-                  rows={3}
-                />
-              </label>
-
-            </section>
+            <OrderConfiguration
+              form={form}
+              rules={rules}
+              updateForm={updateForm}
+              errors={fieldErrors}
+            />
 
             <button
               type="submit"
@@ -473,9 +459,26 @@ export default function QuoteConfigurator() {
           </button>
 
           {savedQuoteId && (
-            <p role="status" className="text-sm">
-              Saved quotation: {savedQuoteId}
-            </p>
+            <div
+              role="status"
+              className="rounded-xl border border-green-200
+                        bg-green-50 p-5 text-center"
+            >
+
+              <p className="text-sm font-medium text-green-800">
+                Saved quotation:
+              </p>
+
+              <p className="mt-2 text-3xl font-bold
+                            tracking-widest text-[#182C2A]">
+                {savedQuoteId}
+              </p>
+
+              <p className="mt-2 text-xs text-green-700">
+                Use this reference to retrieve your quotation.
+              </p>
+
+            </div>
           )}
 
           <p className="text-xs text-gray-500">

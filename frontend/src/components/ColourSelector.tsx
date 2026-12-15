@@ -21,12 +21,19 @@ export default function ColourSelector({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-2 gap-2
+                sm:grid-cols-3 xl:grid-cols-4">
       {colours.map(colour => (
         <label
           key={colour.id}
-          className="flex items-center gap-2
-                     rounded-lg border p-2"
+          className={`flex cursor-pointer items-center
+                      gap-2 rounded-lg border p-2
+                      transition-colors
+                      ${
+                        selected.includes(colour.id)
+                          ? 'border-[#356B5B] bg-green-50'
+                          : 'border-gray-200 bg-white hover:bg-gray-50'
+                      }`}
         >
           <input
             type="checkbox"
@@ -35,14 +42,15 @@ export default function ColourSelector({
           />
 
           <span
-            className="h-5 w-5 rounded border"
+            className="h-6 w-6 shrink-0 rounded-md
+                      border border-gray-300 shadow-sm"
             style={{
               backgroundColor: colour.hex
             }}
             aria-hidden="true"
           />
 
-          <span className="text-sm">
+          <span className="min-w-0 break-words text-sm">
             {colour.name}
           </span>
         </label>
