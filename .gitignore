@@ -43,3 +43,11 @@ frontend/coverage/
 
 # TypeScript build metadata
 *.tsbuildinfo
+
+# PyInstaller generated files
+backend/build/
+backend/dist/
+backend/PikeCPQ.spec
+
+# Standalone application distributions
+release/

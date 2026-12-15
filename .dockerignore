@@ -11,3 +11,14 @@
 **/.env
 frontend/dist
 docs
+backend/build/
+backend/dist/
+backend/PikeCPQ.spec
+
+backend/.coverage
+backend/.ruff_cache
+backend/.pytest_cache
+
+frontend/coverage/
+
+release/
