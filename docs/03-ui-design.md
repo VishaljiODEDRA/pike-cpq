@@ -23,7 +23,7 @@ My initial design divided the workspace into two main areas. The left-hand side 
 
 This arrangement allows the designer to refer to the order configuration while reviewing the calculated costs.
 
-![Initial quotation workspace wireframe](diagrams/ui-wireframe.png)
+![Initial quotation workspace hand-drawn wireframe](screenshots/ui-wireframe.png)
 
 *Figure 1 — Conceptual wireframe of the quotation workspace.*
 
@@ -35,13 +35,16 @@ The design followed the sequence in which I expected a designer to prepare a quo
 4. Calculate and review the quotation.
 5. Save the quotation for future reference.
 
+![Final quotation workspace wireframe made on figma](screenshots/ui-wireframe-figma.png)
+
+*Figure 1 — Final wireframe of the quotation workspace made on figma.*
+
 ## 3. Implemented quotation workspace
 
 The implemented interface retains the original two-column layout, with additional functionality introduced during development.
 
-![Implemented PikeCPQ quotation workspace]
-(screenshots/quotation-workspace-01.png)
-(screenshots/quotation-workspace-02.png)
+![Implemented PikeCPQ quotation workspace](screenshots/quotation-workspace-01.png)
+![Implemented PikeCPQ quotation workspace](screenshots/quotation-workspace-02.png)
 
 *Figure 2 — Implemented quotation workspace showing the order configuration and quotation summary.*
 

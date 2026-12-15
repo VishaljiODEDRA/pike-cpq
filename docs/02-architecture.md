@@ -19,70 +19,13 @@ This approach provides a relatively straightforward deployment model while allow
 
 ## 2. System architecture diagram
 
-The following diagram illustrates the implemented architecture and the relationships between its main components.
+The following diagram illustrates how the designer interacts with PikeCPQ and how responsibilities are distributed across the application.
 
-```mermaid
-flowchart TB
+![PikeCPQ system architecture](diagrams/01-system-architecture.png)
 
-    Designer([Textile Designer])
+*Figure 1 — Overall system architecture showing the separation of the user interface, application services, manufacturing logic and data storage.*
 
-    subgraph Frontend["Presentation Layer"]
-        UI["React and TypeScript<br/>Quotation Workspace"]
-        Client["API Client"]
-        UI <--> Client
-    end
-
-    subgraph Backend["Application Layer"]
-        API["FastAPI<br/>API Endpoints"]
-        Validation["Pydantic<br/>Request Validation"]
-        Service["Quotation Service"]
-
-        API --> Validation
-        Validation --> Service
-    end
-
-    subgraph Domain["Manufacturing and Costing Logic"]
-        Rules["Configuration Engine"]
-        Complexity["Complexity Engine"]
-        Costing["Costing Engine"]
-        Shipping["Shipping Service"]
-
-        Costing --> Shipping
-    end
-
-    subgraph Access["Data Access Layer"]
-        ConfigRepo["Configuration Repository"]
-        QuoteRepo["Quotation Repository"]
-    end
-
-    subgraph Storage["Data Storage"]
-        Config[("Versioned JSON<br/>Materials, Rules and Rates")]
-        Database[("SQLite<br/>Saved Quotations")]
-    end
-
-    Designer <--> UI
-
-    Client <-->|HTTP / JSON| API
-
-    Service --> Rules
-    Service --> Complexity
-    Service --> Costing
-
-    Service --> ConfigRepo
-    API --> ConfigRepo
-    API --> QuoteRepo
-
-    ConfigRepo --> Config
-    QuoteRepo <--> Database
-
-    style Frontend fill:#E8F5E9,stroke:#356B5B
-    style Backend fill:#E3F2FD,stroke:#376A95
-    style Domain fill:#FFF3E0,stroke:#B7791F
-    style Access fill:#F3E5F5,stroke:#80539D
-    style Storage fill:#ECEFF1,stroke:#546E7A
-```
-
-*Figure 1 — PikeCPQ system architecture showing the separation of presentation, application logic, manufacturing calculations and data storage.*
+The quotation service coordinates the calculation process, while the individual engines and repositories remain responsible for their respective areas of functionality.
 
 ## 3. Component responsibilities
 
@@ -104,77 +47,65 @@ Each component has a defined responsibility within the quotation process.
 
 ## 4. How a quotation is processed
 
-When a designer selects **Calculate quotation**, the application follows a sequence of decisions.
+When a designer requests a quotation, the application first establishes whether the information provided is complete and whether the proposed configuration satisfies the manufacturing constraints.
 
-1. The React interface submits the selected materials, colours and order details to FastAPI.
-2. Pydantic checks that the submitted information has the expected structure and data types.
-3. The quotation service retrieves the current manufacturing configuration.
-4. The configuration engine checks whether the order satisfies the manufacturing constraints.
-5. If the configuration is valid, the complexity engine determines the job classification and production time multiplier.
-6. The costing engine calculates material consumption, labour, machine time, binding, packaging, shipping and the proposed selling price.
-7. The results are returned to the designer alongside any relevant warnings or reasons for manual review.
+![Quotation calculation and validation flow](diagrams/02-quotation-flow.png)
 
-If a manufacturing constraint prevents the order from being accepted, the calculation stops and the designer receives an explanation.
+*Figure 2 — Quotation processing workflow, including request validation, manufacturing checks, complexity assessment and cost calculation.*
 
-When the designer saves a quotation, the backend validates and recalculates the order using the current configuration before storing the results.
+I separated request validation from manufacturing validation because they address different concerns.
 
-## 5. Separation of manufacturing rules and costing data
+For example, an order for nine sample books is a valid numerical input. However, it falls below the current minimum manufacturing quantity of ten books.
 
-I considered this separation particularly important because manufacturing information is likely to change throughout the lifetime of the application.
+If a configuration violates a manufacturing constraint, the calculation stops and the designer receives an explanation. Where an order requires further consideration, the application can still produce a quotation accompanied by a manual review warning.
 
-The prototype separates the decisions made by the system from the values used to make those decisions.
+## 5. Separation of manufacturing rules, costing logic and data
 
-| Responsibility | Implementation |
-|---|---|
-| Manufacturing validation | `configuration_engine.py` |
-| Job complexity assessment | `complexity_engine.py` |
-| Financial calculations | `costing_engine.py` |
-| Shipping calculations | `shipping_service.py` |
-| Material prices and wastage | `materials.json` |
-| Manufacturing constraints | `business_rules.json` |
-| Labour and machinery rates | `production_rates.json` |
-| Shipping rates | `shipping_rates.json` |
+One of my main architectural considerations was how Pike Textiles could maintain its manufacturing information as material prices, production methods and commercial requirements change.
 
-For example, if the price of velvet increased from £18 to £20 per square metre, the material catalogue could be updated independently of the quotation interface and calculation formulas.
+![Separation of manufacturing rules, costing logic and data](diagrams/03-separation-of-concerns.png)
 
-Similarly, if a new binding method allowed a sample book to accommodate 80 swatches instead of 60, the relevant capacity rule could be revised without changing the underlying validation formula. The material catalogue would also need sufficient combinations to demonstrate the increased capacity.
+*Figure 3 — Separation of the presentation layer, manufacturing decisions, calculation formulas and configurable data.*
 
-The interface retrieves the available materials and public manufacturing constraints through the API. The backend remains responsible for enforcing the rules and calculating the final financial values.
+The configuration and costing engines receive the information required to perform their calculations through the quotation service. The configuration repository is responsible for retrieving the current manufacturing rules and rates.
 
-This separation also allows the individual engines to be tested using different manufacturing assumptions without starting the user interface.
+For example, if the price of velvet increased from £18 to £20 per square metre, the change could be made in `materials.json` without modifying the quotation interface or material consumption formula.
+
+Similarly, a change in the permitted sample book capacity could be introduced through `business_rules.json`.
+
+This separation makes it easier to maintain manufacturing information, test alternative assumptions and introduce future changes with a reduced risk of affecting unrelated functionality.
 
 ## 6. Data storage and quotation history
 
-An important consideration was how the application should handle a quotation after manufacturing prices have changed.
+A customer may return several weeks after receiving a quotation. During that time, material prices, labour rates or manufacturing requirements may have changed.
 
-For example, a customer may return several weeks after receiving a quotation. Recalculating their original order using the latest material prices could produce a different result.
+I wanted the designer to be able to retrieve the original quotation and understand the information used to produce it.
 
-To address this, each saved quotation retains:
+![Quotation persistence and historical retrieval](diagrams/04-quotation-persistence.png)
 
-- The original customer and order configuration.
-- The calculated costs and proposed selling price.
-- The quotation status and creation date.
-- The versions of the manufacturing configuration.
-- A snapshot of the manufacturing rules and costing data used.
+*Figure 4 — Saving and retrieving quotations while preserving the original configuration and financial results.*
 
-Financial values are calculated using Python's `Decimal` type and preserved as decimal strings during serialisation.
+When a quotation is saved, the backend validates and recalculates the order using the current manufacturing configuration. The quotation repository then stores the customer requirements, calculated results and a snapshot of the applicable rules and costing data.
 
-This allows the original quotation to be retrieved with its historical financial values.
+Financial calculations use Python's `Decimal` type, with decimal values preserved as strings during serialisation.
+
+When the designer retrieves a saved quotation, the original financial results are returned without recalculating them against newer manufacturing rates.
 
 ## 7. Deployment architecture
 
-During development, React and FastAPI run as separate development servers. For deployment, the compiled React application is served directly through FastAPI.
+I wanted the prototype to be accessible to someone reviewing the application online, as well as someone wishing to run it locally without setting up a complete development environment.
 
-This allows the same application to be distributed through several environments.
+![PikeCPQ deployment architecture and CI/CD](diagrams/05-deployment-architecture.png)
 
-| Environment | Implementation |
-|---|---|
-| Local development | Vite frontend and FastAPI backend |
-| Containerised application | Docker and Docker Compose |
-| Public demonstration | Docker web service hosted on Render |
-| Standalone application | PyInstaller with bundled frontend and configuration files |
+*Figure 5 — Application deployment across development, containerised, hosted and standalone environments.*
 
-GitHub Actions automates backend testing, frontend testing, browser testing and Docker verification before requesting deployment to Render.
+During development, React and FastAPI run as separate servers. For production deployment, Docker builds the React interface and packages it with the Python backend so that FastAPI can serve the complete application.
+
+The same application is also packaged using PyInstaller to support standalone execution on Windows and macOS Intel.
+
+GitHub Actions automates code quality checks, backend testing, frontend testing, browser testing and Docker verification. Following successful checks on the main branch, the workflow can request deployment to Render.
+
+The standalone and local Docker distributions retain quotation data locally. The public demonstration uses temporary storage, which is a limitation of the current hosting configuration.
 
 ## 8. Architectural decisions and future development
 
@@ -187,3 +118,19 @@ As the system evolves, these repositories could be adapted to support centralise
 The separation of the calculation engines also provides a potential starting point for introducing predictive models to improve labour, machine time and material wastage estimates.
 
 These developments are explored further in the [Scalability and Future Development](06-scalability.md) document.
+
+---
+
+<details>
+<summary>Editable architecture diagrams</summary>
+
+The original Draw.io files are included to support further
+development and maintenance of the architecture documentation.
+
+- [System architecture](diagrams/01-system-architecture.drawio)
+- [Quotation processing workflow](diagrams/02-quotation-flow.drawio)
+- [Separation of concerns](diagrams/03-separation-of-concerns.drawio)
+- [Quotation persistence](diagrams/04-quotation-persistence.drawio)
+- [Deployment architecture](diagrams/05-deployment-architecture.drawio)
+
+</details>

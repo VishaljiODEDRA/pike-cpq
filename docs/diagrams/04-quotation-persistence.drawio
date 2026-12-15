@@ -1,0 +1,85 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="04-quotation-persistence" name="04 — Quotation persistence and historical retrieval">
+    <mxGraphModel dx="1100" dy="930" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="820" background="#FFFFFF" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;text;strokeColor=none;fillColor=none;align=left;fontSize=22;fontStyle=1;" value="04 — Quotation persistence and historical retrieval" vertex="1">
+          <mxGeometry height="35" width="860" x="20" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="save" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;rounded=1;arcSize=50;fillColor=#162C2B;strokeColor=#162C2B;fontColor=#FFFFFF;fontStyle=1;" value="Designer selects Save" vertex="1">
+          <mxGeometry height="45" width="240" x="30" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="recalc" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;rounded=1;arcSize=12;fillColor=#E3F2FD;strokeColor=#376A95;" value="Validate and recalculate&lt;br&gt;using current configuration" vertex="1">
+          <mxGeometry height="70" width="240" x="30" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="config" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;shape=cylinder3;boundedLbl=1;fillColor=#F3E5F5;strokeColor=#80539D;" value="Current versioned JSON&lt;br&gt;rules and rates" vertex="1">
+          <mxGeometry height="70" width="235" x="340" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="valid" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;rhombus;fillColor=#FFF3E0;strokeColor=#B7791F;" value="Accepted?" vertex="1">
+          <mxGeometry height="85" width="170" x="65" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="err" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;rounded=1;fillColor=#FDECEC;strokeColor=#B34D4D;" value="Return validation explanation;&lt;br&gt;do not save" vertex="1">
+          <mxGeometry height="65" width="235" x="340" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="record" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;rounded=1;arcSize=12;fillColor=#F0F6F4;strokeColor=#32695B;" value="&lt;b&gt;Build historical record&lt;/b&gt;&lt;br&gt;Decimal values → decimal strings" vertex="1">
+          <mxGeometry height="70" width="240" x="30" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="repo" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;rounded=1;arcSize=12;fillColor=#E3F2FD;strokeColor=#376A95;" value="Quotation repository&lt;br&gt;SQLAlchemy" vertex="1">
+          <mxGeometry height="65" width="240" x="30" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;shape=cylinder3;boundedLbl=1;fillColor=#F3E5F5;strokeColor=#80539D;" value="&lt;b&gt;SQLite saved quotations&lt;/b&gt;" vertex="1">
+          <mxGeometry height="80" width="240" x="30" y="595" as="geometry" />
+        </mxCell>
+        <mxCell id="retrieve" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;rounded=1;arcSize=50;fillColor=#162C2B;strokeColor=#162C2B;fontColor=#FFFFFF;fontStyle=1;" value="Retrieve saved quotation&lt;br&gt;with original financial values" vertex="1">
+          <mxGeometry height="55" width="520" x="259" y="733" as="geometry" />
+        </mxCell>
+        <mxCell id="snapshot" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;swimlane;startSize=30;container=1;pointerEvents=0;fillColor=#F3E5F5;swimlaneFillColor=#F3E5F5;strokeColor=#80539D;fontStyle=1;align=left;spacingLeft=10;" value="LOGICAL CONTENT OF SAVED RECORD" vertex="1">
+          <mxGeometry height="300" width="520" x="340" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="item0" parent="snapshot" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;rounded=1;fillColor=#F5F5F3;strokeColor=#A5AAA8;" value="Original customer and order configuration" vertex="1">
+          <mxGeometry height="42" width="480" x="20" y="43" as="geometry" />
+        </mxCell>
+        <mxCell id="item1" parent="snapshot" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;rounded=1;fillColor=#F5F5F3;strokeColor=#A5AAA8;" value="Calculated costs and proposed selling price" vertex="1">
+          <mxGeometry height="42" width="480" x="20" y="91" as="geometry" />
+        </mxCell>
+        <mxCell id="item2" parent="snapshot" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;rounded=1;fillColor=#F5F5F3;strokeColor=#A5AAA8;" value="Quotation status and creation date" vertex="1">
+          <mxGeometry height="42" width="480" x="20" y="139" as="geometry" />
+        </mxCell>
+        <mxCell id="item3" parent="snapshot" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;rounded=1;fillColor=#F5F5F3;strokeColor=#A5AAA8;" value="Manufacturing configuration versions" vertex="1">
+          <mxGeometry height="42" width="480" x="20" y="187" as="geometry" />
+        </mxCell>
+        <mxCell id="item4" parent="snapshot" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#162C2B;strokeWidth=1.4;rounded=1;fillColor=#F5F5F3;strokeColor=#A5AAA8;" value="Snapshot of manufacturing rules and costing data" vertex="1">
+          <mxGeometry height="42" width="480" x="20" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="save" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#526563;strokeWidth=1.5;endArrow=classic;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;" target="recalc" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="config" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#526563;strokeWidth=1.5;endArrow=classic;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;" target="recalc" value="configuration">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="recalc" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#526563;strokeWidth=1.5;endArrow=classic;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;" target="valid" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="valid" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#526563;strokeWidth=1.5;endArrow=classic;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;fontColor=#B34D4D;" target="err" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="valid" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#526563;strokeWidth=1.5;endArrow=classic;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;fontColor=#32695B;" target="record" value="Yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="record" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#526563;strokeWidth=1.5;endArrow=classic;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;" target="repo" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="repo" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#526563;strokeWidth=1.5;endArrow=classic;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;" target="db" value="save">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="db" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#526563;strokeWidth=1.5;endArrow=classic;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;" target="retrieve" value="read via repository">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="record" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#526563;strokeWidth=1.5;endArrow=classic;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;endArrow=none;" target="snapshot" value="contains">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

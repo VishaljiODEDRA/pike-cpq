@@ -24,7 +24,9 @@ An important part of my approach was keeping manufacturing rules, financial calc
 
 ## Application preview
 
-![PikeCPQ quotation workspace](docs/screenshots/quotation-workspace.png)
+![PikeCPQ quotation workspace - top](docs/screenshots/quotation-workspace-01.png)
+
+![PikeCPQ quotation workspace - bottom](docs/screenshots/quotation-workspace-02.png)
 
 ## Key features
 
