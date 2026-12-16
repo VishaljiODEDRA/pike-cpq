@@ -48,6 +48,8 @@ frontend/coverage/
 backend/build/
 backend/dist/
 backend/PikeCPQ.spec
+backend/build-shared/
+backend/dist-shared/
 
 # Standalone application distributions
 release/
