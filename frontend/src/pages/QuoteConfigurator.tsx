@@ -24,6 +24,14 @@ import ValidationMessages from '../components/ValidationMessages'
 
 export default function QuoteConfigurator() {
 
+  const isStandalone =
+  window.location.port === '8765'
+
+  const sharedMode =
+    new URLSearchParams(
+      window.location.search
+    ).get('mode') === 'shared'
+
   const [materials, setMaterials] =
     useState<Material[]>([])
 
@@ -292,6 +300,55 @@ export default function QuoteConfigurator() {
       <p className="mb-6 text-sm text-gray-500">
         Configure upholstery sample books.
       </p>
+
+      {isStandalone && (
+        <section
+          className="mb-6 rounded-xl border
+                    border-gray-200 bg-white p-5"
+        >
+          <h2 className="font-semibold">
+            Quotation storage
+          </h2>
+
+          <p className="mt-2 text-sm text-gray-600">
+            {sharedMode
+              ? 'Shared database — quotations are available across connected devices.'
+              : 'Local database — quotations are stored on this computer.'}
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-3">
+
+            <a
+              href="/"
+              className={
+                !sharedMode
+                  ? 'rounded-lg bg-[#356B5B] px-4 py-2 text-white'
+                  : 'rounded-lg border px-4 py-2'
+              }
+            >
+              Local mode
+            </a>
+
+            <a
+              href="/?mode=shared"
+              className={
+                sharedMode
+                  ? 'rounded-lg bg-[#356B5B] px-4 py-2 text-white'
+                  : 'rounded-lg border px-4 py-2'
+              }
+            >
+              Shared mode
+            </a>
+
+          </div>
+
+          <p className="mt-3 text-xs text-gray-500">
+            Save your quotation before switching modes.
+            Shared mode requires an internet connection.
+          </p>
+
+        </section>
+      )}
 
       {catalogueLoading && (
         <p className="mb-4 text-sm text-gray-600">

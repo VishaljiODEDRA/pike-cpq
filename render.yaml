@@ -21,6 +21,5 @@ services:
     autoDeployTrigger: "off"
 
     envVars:
-
       - key: DATABASE_URL
-        value: sqlite:////app/backend/data/pike.db
+        sync: false

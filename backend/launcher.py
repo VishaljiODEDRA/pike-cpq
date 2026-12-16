@@ -45,7 +45,9 @@ def open_browser_when_ready(
     for _ in range(300):
 
         if server.started:
-            webbrowser.open(APPLICATION_URL)
+            webbrowser.open(
+                f"{APPLICATION_URL}/?mode=shared"
+            )
             return
 
         if server.should_exit:

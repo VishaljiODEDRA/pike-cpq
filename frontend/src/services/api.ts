@@ -5,13 +5,23 @@ import type {
   QuoteResponse,
 } from '../types/quote'
 
+const sharedMode =
+  window.location.port === '8765' &&
+  new URLSearchParams(
+    window.location.search
+  ).get('mode') === 'shared'
+
+const API_BASE_URL = sharedMode
+  ? 'https://pike-cpq-3shx.onrender.com/api'
+  : '/api'
+
 async function request<T>(
   path: string,
   options?: RequestInit
 ): Promise<T> {
 
   const response = await fetch(
-    `/api${path}`,
+    `${API_BASE_URL}${path}`,
     {
       ...options,
       headers: {
